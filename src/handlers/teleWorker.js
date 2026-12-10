@@ -42,23 +42,23 @@ export default async request => {
     const codeRegex = /^([a-z]+)(?:-|_|\s)?([0-9]+)$/
 
     if (body.message.sticker) {
-      bot.sendText(MESSAGE.chat_id, help_text)
+      await bot.sendText(MESSAGE.chat_id, help_text)
       return RETURN_OK
     }
     if (MESSAGE.text.startsWith('/start')) {
-      bot.sendText(MESSAGE.chat_id, help_text)
+      await bot.sendText(MESSAGE.chat_id, help_text)
       return RETURN_OK
     } else if (MESSAGE.text === '/state') {
       let buffer = drawState(5)
-      bot.sendText(MESSAGE.chat_id, buffer)
+      await bot.sendText(MESSAGE.chat_id, buffer)
       return RETURN_OK
     } else if (MESSAGE.text.startsWith('/state')) {
       let days = MESSAGE.text.replace('/av', '').trim()
       let buffer = drawState(days)
-      bot.sendText(MESSAGE.chat_id, buffer)
+      await bot.sendText(MESSAGE.chat_id, buffer)
       return RETURN_OK
     } else if (MESSAGE.text === '/av') {
-      bot.sendText(MESSAGE.chat_id, help_text)
+      await bot.sendText(MESSAGE.chat_id, help_text)
       return RETURN_OK
     } else if (MESSAGE.text.startsWith('/av')) {
       const today = moment().format('YYYY-MM-DD')
@@ -75,7 +75,7 @@ export default async request => {
       let max = isPrivate ? 10 : 3
 
       try {
-        if (isPrivate) bot.sendText(MESSAGE.chat_id, `开始查找车牌：${code} ……`)
+        if (isPrivate) await bot.sendText(MESSAGE.chat_id, `开始查找车牌：${code} ……`)
 
         let { title, cover, magnet, list } = await reqJavbus(code)
 
@@ -115,12 +115,12 @@ export default async request => {
             message += `\n-----------\n在群聊中发车，还有 ${magnet.length -
               max} 个Magnet链接没有显示\n与 ${ROBOT_NAME} 机器人单聊可以显示所有链接`
           }
-          bot.sendText(MESSAGE.chat_id, message)
+          await bot.sendText(MESSAGE.chat_id, message)
         } else {
-          bot.sendText(MESSAGE.chat_id, '还没有相关链接')
+          await bot.sendText(MESSAGE.chat_id, '还没有相关链接')
         }
       } catch (e) {
-        bot.sendText(MESSAGE.chat_id, e.message)
+        await bot.sendText(MESSAGE.chat_id, e.message)
       }
       return RETURN_OK
     } else if (MESSAGE.text.startsWith('/xv')) {
@@ -135,7 +135,7 @@ export default async request => {
 
       try {
         if (isPrivate)
-          bot.sendText(MESSAGE.chat_id, `开始查找关键字：${code} ……`)
+          await bot.sendText(MESSAGE.chat_id, `开始查找关键字：${code} ……`)
 
         let { list } = await reqPornhub(code, false)
 
@@ -153,12 +153,12 @@ export default async request => {
             message += '\n观看人数: ' + list.views
             return i + 1 < max
           })
-          bot.sendText(MESSAGE.chat_id, message)
+          await bot.sendText(MESSAGE.chat_id, message)
         } else {
-          bot.sendText(MESSAGE.chat_id, '还没有相关链接')
+          await bot.sendText(MESSAGE.chat_id, '还没有相关链接')
         }
       } catch (e) {
-        bot.sendText(MESSAGE.chat_id, e.message)
+        await bot.sendText(MESSAGE.chat_id, e.message)
       }
       return RETURN_OK
     } else if (MESSAGE.text.startsWith('/show')) {
@@ -172,7 +172,7 @@ export default async request => {
       let max = isPrivate ? 10 : 3
 
       try {
-        if (isPrivate) bot.sendText(MESSAGE.chat_id, `开始推荐热门 ……`)
+        if (isPrivate) await bot.sendText(MESSAGE.chat_id, `开始推荐热门 ……`)
 
         let { list } = await reqPornhub(code, true)
 
@@ -190,12 +190,12 @@ export default async request => {
             message += '\n观看人数: ' + list.views
             return i + 1 < max
           })
-          bot.sendText(MESSAGE.chat_id, message)
+          await bot.sendText(MESSAGE.chat_id, message)
         } else {
-          bot.sendText(MESSAGE.chat_id, '还没有相关链接')
+          await bot.sendText(MESSAGE.chat_id, '还没有相关链接')
         }
       } catch (e) {
-        bot.sendText(MESSAGE.chat_id, e.message)
+        await bot.sendText(MESSAGE.chat_id, e.message)
       }
       return RETURN_OK
     } else if (MESSAGE.text.startsWith('/xm')) {
@@ -209,7 +209,7 @@ export default async request => {
       let max = isPrivate ? 10 : 3
 
       try {
-        if (isPrivate) bot.sendText(MESSAGE.chat_id, `开始推荐资源：${code} ……`)
+        if (isPrivate) await bot.sendText(MESSAGE.chat_id, `开始推荐资源：${code} ……`)
 
         let { list } = await reqXHamster(code)
 
@@ -225,16 +225,16 @@ export default async request => {
             message += '\n时长：' + list.duration
             return i + 1 < max
           })
-          bot.sendText(MESSAGE.chat_id, message)
+          await bot.sendText(MESSAGE.chat_id, message)
         } else {
-          bot.sendText(MESSAGE.chat_id, '还没有相关链接')
+          await bot.sendText(MESSAGE.chat_id, '还没有相关链接')
         }
       } catch (e) {
-        bot.sendText(MESSAGE.chat_id, e.message)
+        await bot.sendText(MESSAGE.chat_id, e.message)
       }
       return RETURN_OK
     } else {
-      bot.sendText(MESSAGE.chat_id, help_text)
+      await bot.sendText(MESSAGE.chat_id, help_text)
       return RETURN_OK
     }
 
