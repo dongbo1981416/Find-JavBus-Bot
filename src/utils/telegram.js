@@ -28,7 +28,7 @@ class Telegram {
       body: JSON.stringify(payload)
     };
 
-    fetch(new Request(this.telegramUrl, opts))
+    return fetch(new Request(this.telegramUrl, opts))
   }
 
   sendPhoto (chat_id, photo) {
@@ -52,7 +52,7 @@ class Telegram {
       body: JSON.stringify(payload)
     };
 
-    fetch(new Request(this.telegramUrl, opts))
+    return fetch(new Request(this.telegramUrl, opts))
   }
 
 }
