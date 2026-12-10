@@ -40,7 +40,7 @@ export async function reqJavbus(id) {
     let img = imgMatch ? imgMatch[1] : ''
     let floor = Math.floor(Math.random() * 1e3 + 1)
     url = javUrl + `/ajax/uncledatoolsbyajax.php?gid=${gid}&img=${img}&lang=zh&uc=0&floor=${floor}`
-    ajax_req.headers["Referer"] = javUrl + id
+    ajax_req.headers["Referer"] = javUrl + '/' + id
     response = await fetchTimeout(url, ajax_req)
     responseText = await response.text()
 
