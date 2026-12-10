@@ -7,7 +7,8 @@ let ajax_req = {
   headers: {
       "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:84.0) Gecko/20100101 Firefox/84.0",
       "Accept": "*/*",
-      "Accept-Language": "en-US,en;q=0.5"
+      "Accept-Language": "en-US,en;q=0.5",
+      "Cookie": "dv=1; age=verified; existmag=mag"
   },
   method: "GET"
 }
