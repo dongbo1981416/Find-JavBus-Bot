@@ -13,25 +13,35 @@ let ajax_req = {
   method: "GET"
 }
 
+
+async function fetchTimeout(url, opts, ms = 8000) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), ms)
+  try { return await fetch(url, { ...opts, signal: ctrl.signal }) } finally { clearTimeout(timer) }
+}
+
 export async function reqJavbus(id) {
     const result = { title: '', cover: '', magnet: [], list: [] }
 
     let url = javUrl + '/' + id
     ajax_req.headers["Referer"] = javUrl
-    let response = await fetch(url, ajax_req)
+    let response = await fetchTimeout(url, ajax_req)
     let responseText = await response.text()
 
     let $ = cheerio.load(responseText)
     let $image = $('a.bigImage img')
-    result.cover = javUrl + $image.attr('src')
-    result.title = $image.attr('title')
+    result.cover = $image.attr('src') ? javUrl + $image.attr('src') : ''
+    result.title = $image.attr('title') || id
 
-    let gid = responseText.match(new RegExp(/gid.=.(\d*)/))[1]
-    let img = responseText.match(new RegExp(/img.=.\'(.*)\'/))[1]
+    let gidMatch = responseText.match(/gid\s*=\s*(\d+)/)
+    if (!gidMatch) throw new Error('JavBus detail blocked: no gid')
+    let gid = gidMatch[1]
+    let imgMatch = responseText.match(/img\s*=\s*'([^']*)'/)
+    let img = imgMatch ? imgMatch[1] : ''
     let floor = Math.floor(Math.random() * 1e3 + 1)
     url = javUrl + `/ajax/uncledatoolsbyajax.php?gid=${gid}&img=${img}&lang=zh&uc=0&floor=${floor}`
     ajax_req.headers["Referer"] = javUrl + id
-    response = await fetch(url, ajax_req)
+    response = await fetchTimeout(url, ajax_req)
     responseText = await response.text()
 
     $ = cheerio.load(responseText, {
@@ -58,9 +68,10 @@ export async function reqJavbus(id) {
       }
     }
 
+    try {
     url = embedyUrl + '/video/' + id
     ajax_req.headers["Referer"] = embedyUrl
-    response = await fetch(url, ajax_req)
+    response = await fetchTimeout(url, ajax_req, 5000)
     responseText = await response.text()
 
     $ = cheerio.load(responseText, {
@@ -89,6 +100,7 @@ export async function reqJavbus(id) {
       }
       result.list = list.splice(0, 5)
     }
+    } catch (e) {}
 
     return result
 }
