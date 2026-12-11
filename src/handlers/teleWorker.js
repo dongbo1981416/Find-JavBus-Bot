@@ -67,7 +67,7 @@ export default async request => {
       if (state.date[today]) state.date[today]++
       else state.date[today] = 1
 
-      let code = MESSAGE.text.replace('/av', '').trim()
+      let code = MESSAGE.text.replace('/av', '').trim().replace(/[^a-z0-9-]+$/i, '')
       if (codeRegex.test(code)) {
         code = code.match(codeRegex)
         code = code[1] + '-' + code[2]
@@ -135,7 +135,7 @@ export default async request => {
       }
       return RETURN_OK
         } else if (MESSAGE.text.startsWith('/play') || MESSAGE.text.startsWith('/video')) {
-      let code = MESSAGE.text.replace(/^\/(play|video)/, '').trim()
+      let code = MESSAGE.text.replace(/^\/(play|video)/, '').trim().replace(/[^a-z0-9-]+$/i, '')
       if (codeRegex.test(code)) {
         const m = code.match(codeRegex)
         code = m[1] + '-' + m[2]
