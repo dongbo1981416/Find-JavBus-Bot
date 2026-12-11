@@ -40,36 +40,41 @@ function unpackPacker(p, a, c, k) {
   return p.replace(/\b\w+\b/g, (w) => dict[w] || w)
 }
 
-// MissAV: 活镜像 missav06, 详情页 packed JS 解包出 surrit 源, 换 jmpres 反代
+// MissAV: 多镜像轮询, 详情页 packed JS 解包出 surrit 源, 换 jmpres 反代
 export async function reqMissav(code) {
-  try {
-    const slug = code.toLowerCase()
-    const r = await fetchTimeout('https://www.missav06.net/cn/' + slug, {}, 20000)
-    if (!r.ok) return null
-    const finalUrl = r.url
-    const host = new URL(finalUrl).origin
-    const html = (await r.text()).replace(/\\'/g, "'")
-    const title = (html.match(/<title>([^<]+)<\/title>/) || [])[1] || ''
-    if (!title.toUpperCase().includes(code.toUpperCase())) return null
-    let m3u8 = ''
-    const packed = html.match(/eval\(function\(p,a,c,k,e,d\)\{[\s\S]*?\}\('([\s\S]*?)',(\d+),(\d+),'([\s\S]*?)'\.split\('\|'\)/)
-    if (packed) {
-      const unpacked = unpackPacker(packed[1], parseInt(packed[2], 10), parseInt(packed[3], 10), packed[4])
-      const src = unpacked.match(/source\s*=\s*'([^']+)'/) || unpacked.match(/(https?:\/\/[^'"\s]+\.m3u8[^'"\s]*)/)
-      if (src) {
-        const u = src[1]
-        const uuid = u.match(/surrit\.com\/([0-9a-f-]{36})/i)
-        m3u8 = uuid ? host + '/jmpres/' + uuid[1] + '/playlist.m3u8' : u
+  const slug = code.toLowerCase()
+  const hosts = [
+    'https://www.missav06.net',
+    'https://www.missav05.com',
+    'https://missav.ws/dm247',
+    'https://www.thisav.my'
+  ]
+  for (const base of hosts) {
+    try {
+      const r = await fetchTimeout(base + '/cn/' + slug, {}, 12000)
+      if (!r.ok) continue
+      const finalUrl = r.url
+      const host = new URL(finalUrl).origin
+      const html = (await r.text()).replace(/\\'/g, "'")
+      const title = (html.match(/<title>([^<]+)<\/title>/) || [])[1] || ''
+      if (!title.toUpperCase().includes(code.toUpperCase())) continue
+      let m3u8 = ''
+      const packed = html.match(/eval\(function\(p,a,c,k,e,d\)\{[\s\S]*?\}\('([\s\S]*?)',(\d+),(\d+),'([\s\S]*?)'\.split\('\|'\)/)
+      if (packed) {
+        const unpacked = unpackPacker(packed[1], parseInt(packed[2], 10), parseInt(packed[3], 10), packed[4])
+        const src = unpacked.match(/source\s*=\s*'([^']+)'/) || unpacked.match(/(https?:\/\/[^'"\s]+\.m3u8[^'"\s]*)/)
+        if (src) {
+          const uuid = src[1].match(/surrit\.com\/([0-9a-f-]{36})/i)
+          m3u8 = uuid ? host + '/jmpres/' + uuid[1] + '/playlist.m3u8' : src[1]
+        }
       }
+      return { title: title.replace(/\s*-\s*Miss.*$/, ''), link: finalUrl, m3u8 }
+    } catch (e) {
+      continue
     }
-    if (!m3u8) {
-      const jm = html.match(/(https?:\/\/[^"'\s]+\/jmpres\/[^"'\s]+\.m3u8[^"'\s]*)/)
-      if (jm) m3u8 = jm[1]
-    }
-    return { title: title.replace(/\s*-\s*Miss.*$/, ''), link: finalUrl, m3u8 }
-  } catch (e) {
-    return null
   }
+  // 全部镜像被挡时仍给官方播放页链接
+  return { title: code.toUpperCase(), link: 'https://missav.ws/dm247/cn/' + slug, m3u8: '' }
 }
 
 export function jableLink(code) {
