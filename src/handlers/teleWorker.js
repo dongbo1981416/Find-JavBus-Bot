@@ -1,6 +1,7 @@
 import Telegram from '../utils/telegram.js'
 import { BOT_TOKEN, ROBOT_NAME } from '../config/index.js'
 import { reqJavbus } from '../utils/javbus.js'
+import { reqLtx, reqMissav, jableLink } from '../utils/video.js'
 import { reqPornhub } from '../utils/pornhub.js'
 import { reqXHamster } from '../utils/xhamster.js'
 import moment from 'moment'
@@ -29,7 +30,8 @@ export default async request => {
     const help_text = `
       欢迎使用寻龙机器人,请输入命令格式: \n
         /start 欢迎语 \n
-        /av ssni-888 查询 \n
+        /av ssni-888 查询磁链+LTX+视频 \n
+        /play ssni-888 在线视频(MissAV/Jable) \n
         /state 5 查询历史 \n
         /show ht/mv/lg/tr/cm 关键字查询P站 \n
         /xv 麻豆 关键字查询P站 \n
@@ -119,11 +121,43 @@ export default async request => {
         } else {
           await bot.sendText(MESSAGE.chat_id, '还没有相关链接')
         }
+        const [ltx, missav] = await Promise.all([reqLtx(code), reqMissav(code)])
+        let vmsg = '🎬 在线视频 / 资源库\n'
+        if (ltx) vmsg += '\n📚 LTX: <a href="' + ltx.link + '">' + ltx.title + '</a>\n'
+        if (missav) {
+          vmsg += '\n▶️ MissAV: <a href="' + missav.link + '">点击播放</a>\n'
+          if (missav.m3u8) vmsg += '🎞 m3u8: <code>' + missav.m3u8 + '</code>\n'
+        }
+        vmsg += '\n▶️ Jable: <a href="' + jableLink(code) + '">点击播放</a>\n'
+        await bot.sendText(MESSAGE.chat_id, vmsg)
       } catch (e) {
         await bot.sendText(MESSAGE.chat_id, e.message)
       }
       return RETURN_OK
-    } else if (MESSAGE.text.startsWith('/xv')) {
+        } else if (MESSAGE.text.startsWith('/play') || MESSAGE.text.startsWith('/video')) {
+      let code = MESSAGE.text.replace(/^\/(play|video)/, '').trim()
+      if (codeRegex.test(code)) {
+        const m = code.match(codeRegex)
+        code = m[1] + '-' + m[2]
+      }
+      try {
+        await bot.sendText(MESSAGE.chat_id, `开始查找视频：${code} ……`)
+        const [ltx, missav] = await Promise.all([reqLtx(code), reqMissav(code)])
+        let message = '🎬 ' + code.toUpperCase() + ' 在线视频\n'
+        if (ltx) message += '\n📚 LTX资源库: <a href="' + ltx.link + '">' + ltx.title + '</a>\n'
+        if (missav) {
+          message += '\n▶️ MissAV播放页: <a href="' + missav.link + '">' + missav.title + '</a>\n'
+          if (missav.m3u8) message += '🎞 m3u8直链: <code>' + missav.m3u8 + '</code>\n'
+        } else {
+          message += '\nMissAV 未找到该番号\n'
+        }
+        message += '\n▶️ Jable播放页: <a href="' + jableLink(code) + '">' + code.toUpperCase() + '</a>\n'
+        await bot.sendText(MESSAGE.chat_id, message)
+      } catch (e) {
+        await bot.sendText(MESSAGE.chat_id, e.message)
+      }
+      return RETURN_OK
+} else if (MESSAGE.text.startsWith('/xv')) {
       const today = moment().format('YYYY-MM-DD')
       if (state.date[today]) state.date[today]++
       else state.date[today] = 1
