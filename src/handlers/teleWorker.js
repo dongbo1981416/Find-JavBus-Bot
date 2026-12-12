@@ -1,7 +1,7 @@
 import Telegram from '../utils/telegram.js'
 import { BOT_TOKEN, ROBOT_NAME } from '../config/index.js'
 import { reqJavbus } from '../utils/javbus.js'
-import { reqLtx, reqMissav, jableLink } from '../utils/video.js'
+import { reqLtx, reqMissav, jableLink, onejavLink } from '../utils/video.js'
 import { reqPornhub } from '../utils/pornhub.js'
 import { reqXHamster } from '../utils/xhamster.js'
 import moment from 'moment'
@@ -32,6 +32,7 @@ export default async request => {
         /start 欢迎语 \n
         /av ssni-888 查询磁链+LTX+视频 \n
         /play ssni-888 在线视频(MissAV/Jable) \n
+        /hot OneJAV素人热门 \n
         /state 5 查询历史 \n
         /show ht/mv/lg/tr/cm 关键字查询P站 \n
         /xv 麻豆 关键字查询P站 \n
@@ -129,6 +130,7 @@ export default async request => {
           if (missav.m3u8) vmsg += '🎞 m3u8: <code>' + missav.m3u8 + '</code>\n'
         }
         vmsg += '\n▶️ Jable: <a href="' + jableLink(code) + '">点击播放</a>\n'
+        vmsg += '\n🧲 OneJAV磁链: <a href="' + onejavLink(code) + '">点击查看</a>\n'
         await bot.sendText(MESSAGE.chat_id, vmsg)
       } catch (e) {
         await bot.sendText(MESSAGE.chat_id, e.message)
@@ -152,10 +154,14 @@ export default async request => {
           message += '\nMissAV 未找到该番号\n'
         }
         message += '\n▶️ Jable播放页: <a href="' + jableLink(code) + '">' + code.toUpperCase() + '</a>\n'
+        message += '\n🧲 OneJAV磁链: <a href="' + onejavLink(code) + '">点击查看</a>\n'
         await bot.sendText(MESSAGE.chat_id, message)
       } catch (e) {
         await bot.sendText(MESSAGE.chat_id, e.message)
       }
+      return RETURN_OK
+} else if (MESSAGE.text.startsWith('/hot')) {
+      await bot.sendText(MESSAGE.chat_id, '🔥 OneJAV 素人热门\n\n<a href="https://onejav.com/popular/?amateur=1">点击打开热门榜</a>\n\n查某个番号的磁链用 /av 番号')
       return RETURN_OK
 } else if (MESSAGE.text.startsWith('/xv')) {
       const today = moment().format('YYYY-MM-DD')
