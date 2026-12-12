@@ -80,3 +80,7 @@ export async function reqMissav(code) {
 export function jableLink(code) {
   return 'https://jable.tv/videos/' + code.toLowerCase() + '/'
 }
+
+export function onejavLink(code) {
+  return 'https://onejav.com/search/' + encodeURIComponent(String(code).toUpperCase())
+}
