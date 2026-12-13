@@ -1,7 +1,7 @@
 import Telegram from '../utils/telegram.js'
 import { BOT_TOKEN, ROBOT_NAME } from '../config/index.js'
 import { reqJavbus } from '../utils/javbus.js'
-import { reqLtx, reqMissav, jableLink, onejavLink } from '../utils/video.js'
+import { reqLtx, reqMissav, jableLink, onejavLink, reqBitsearch } from '../utils/video.js'
 import { reqPornhub } from '../utils/pornhub.js'
 import { reqXHamster } from '../utils/xhamster.js'
 import moment from 'moment'
@@ -136,6 +136,8 @@ export default async request => {
         }
         vmsg += '\n▶️ Jable: <a href="' + jableLink(code) + '">点击播放</a>\n'
         vmsg += '\n🧲 OneJAV磁链: <a href="' + onejavLink(code) + '">点击查看</a>\n'
+        const bits = await reqBitsearch(code)
+        for (const b of bits) vmsg += '\n🧲 ' + b.name + '\n<code>' + b.link + '</code>\n'
         await bot.sendText(MESSAGE.chat_id, vmsg)
       } catch (e) {
         await bot.sendText(MESSAGE.chat_id, e.message)
