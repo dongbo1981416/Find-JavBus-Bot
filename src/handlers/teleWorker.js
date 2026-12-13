@@ -80,13 +80,18 @@ export default async request => {
       try {
         if (isPrivate) await bot.sendText(MESSAGE.chat_id, `开始查找车牌：${code} ……`)
 
-        let { title, cover, magnet, list } = await reqJavbus(code)
+        let title = '', cover = '', magnet = [], list = []
+        try {
+          ;({ title, cover, magnet, list } = await reqJavbus(code))
+        } catch (e) {
+          await bot.sendText(MESSAGE.chat_id, 'JavBus 没查到这个番号（FC2 等常见），下面给其他站链接')
+        }
 
         const media = {
           url: cover || '',
           caption: title || ''
         }
-        await bot.sendPhoto(MESSAGE.chat_id, media)
+        if (cover) await bot.sendPhoto(MESSAGE.chat_id, media)
 
         if (magnet.length || list.length) {
           let message = ''
