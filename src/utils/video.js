@@ -84,3 +84,30 @@ export function jableLink(code) {
 export function onejavLink(code) {
   return 'https://onejav.com/search/' + encodeURIComponent(String(code).toUpperCase())
 }
+
+export async function reqBitsearch(code) {
+  try {
+    const r = await fetch('https://bitsearch.eu/search?q=' + encodeURIComponent(code), {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36' },
+    })
+    if (!r.ok) return []
+    const html = await r.text()
+    const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+    const want = norm(code)
+    const seen = new Set()
+    const out = []
+    for (const m of html.matchAll(/href="(magnet:\?[^"]+)"/g)) {
+      const link = m[1].replace(/&#x3D;/gi, '=').replace(/&amp;/g, '&')
+      const hash = (link.match(/btih:([a-z0-9]+)/i) || [])[1]
+      if (!hash || seen.has(hash)) continue
+      const dn = decodeURIComponent((link.match(/[?&]dn=([^&]+)/) || [])[1] || '')
+      if (!norm(dn).includes(want)) continue
+      seen.add(hash)
+      out.push({ name: dn.replace(/^\[bitsearch\.to\]\s*/i, ''), link })
+      if (out.length >= 3) break
+    }
+    return out
+  } catch (e) {
+    return []
+  }
+}
